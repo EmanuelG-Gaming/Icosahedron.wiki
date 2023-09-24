@@ -2,14 +2,15 @@
 What is it? An icosahedron is a solid with twenty faces, but here it is also a game engine. You can compile a project made using this library via gcc on VSCode, but I don't know if you can do the same on Visual Code. Anyways, this was created mainly to help Emanuel G make applications faster.
 
 # How do you use it?
-1) Include the header `<Icosahedron/Core.h>` in your project;
+1) Include the header `<Icosahedron/Core.h>` inside your project;
 2) Inherit an `ic::Application` instance, naming it in the process;
-3) Write program logic, like updating, handling events, or, ultimately, disposing the program when no longer needed;
+3) Write program logic, like updating, handling events, or ultimately, disposing the app when no longer needed;
 4) Have an instance of the engine somewhere inside a function (commonly the main loop);
 5) Call the application's `construct` function, specifying both the width and height in physical pixels;
 6) Call the `start` method, pretty self-explanatory.
 
 ```
+// Shows an empty blue window on startup
 #include <Icosahedron/Core.h>
 
 class Example : public ic::Application {
