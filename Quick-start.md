@@ -27,4 +27,4 @@ target_link_libraries(example PUBLIC Icosahedron)
 ```
 
 # Your very first app
-Here comes the actual coding. For starters, use the `Core` part of the library. This includes <almost> all the other headers, except the extensions, that we`ll get later to. After that, you'd create a class that inherits from `ic::Application. You can optionally override the
+Here comes the actual coding. For starters, use the `Core` part of the library. It includes (almost) all the other headers, except the extensions, that we`ll get later to. After that, you'd create a class that inherits from `ic::Application`. You can optionally override the
