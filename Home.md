@@ -1,5 +1,5 @@
 # Pages
-1) Quick start
+1) [Quick start](https://github.com/EmanuelG-Gaming/Icosahedron/wiki/Quick-start)
 
 
 # Icosahedron
