@@ -11,4 +11,4 @@ The solution is to find the length of the interval between the previous frame an
 
 ![Integral approximation](https://raw.githubusercontent.com/EmanuelG-Gaming/Icosahedron/main/resources/wiki/integral-approximation.png)
 
-Essentially, the `dt` factor corrects for the variations in the runtime speed. However, in most graphs, Euler's method is not very accurate, because there are still some regions where it overestimates or underestimates the area, and so other more complicated methods are used, but for our application, it's relatively okay.
+Essentially, the `dt` factor corrects for the variations in the runtime speed. However, in most graphs, you're dealing with derivatives that are changing. Because of this, Euler's method is simply not very accurate, as there are still some regions where it overestimates or underestimates the area, and so more complicated methods are used, but for our application, it's relatively okay.
