@@ -31,4 +31,4 @@ Here comes the actual coding. For starters, as mentioned before, use the `Core` 
 
 In the [home](https://github.com/EmanuelG-Gaming/Icosahedron/wiki) page, we've talked about an overview of Icosahedron, where there is the source code for a similar application shown above, but I think you know that.
 
-In the next chapter, we're gonna show you a more complicated example.
+In the next chapter, I'm gonna show you a more complicated example.
