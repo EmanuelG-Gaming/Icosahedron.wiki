@@ -1,4 +1,4 @@
-# Basics
+# Movement
 In game development, you'd want to have some action. So, for example, there could be objects that move and ones that don't. You may remember in physics class that mobiles have a position vector, a velocity vector, etc.
 
 As a result, you may want to change the position of an object continously, except computers are not really that good at doing continous calculations. Instead, they rely on discrete frames in order to display things, and frames get generated on the aforementioned `update()` loop. One idea is to simply increment position by velocity, with something like this (note that incrementing a vector by a vector means component-wise addition):
@@ -12,3 +12,7 @@ The solution is to find the length of the interval between the previous frame an
 ![Integral approximation](https://raw.githubusercontent.com/EmanuelG-Gaming/Icosahedron/main/resources/wiki/integral-approximation.png)
 
 Essentially, the `dt` factor corrects for the variations in the runtime speed, and the approximation becomes more accurate as it approaches 0. However, in most graphs, you're dealing with derivatives that are changing. Because of this, Euler's method is simply not very accurate, as there are still some regions where it overestimates or underestimates the area, and so more complicated methods are used, but for our application, it's relatively okay.
+
+
+# Making a game
+We'll start off from the previous example. In order to visualize things, you'd need some way to write pixels to the screen. Icosahedron uses OpenGL as the graphics library.
