@@ -15,4 +15,4 @@ Essentially, the `dt` factor corrects for the variations in the runtime speed, a
 
 
 # Making a game
-We'll start off from the previous example. In order to visualize things, you'd need some way to write pixels to the screen. Icosahedron uses OpenGL as the graphics library.
+We'll start off from the previous example. In order to visualize things, you'd need some way to write pixels to the screen, and Icosahedron is a no exception. 
