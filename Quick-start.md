@@ -1,5 +1,5 @@
 # Licencing
-This engine is licenced under the MIT licence, so you can use this project, if you have a copy of the `LICENCE` file somewhere inside of it.
+This engine is licenced under the MIT licence, so you can use this project as usual, if you have a copy of the `LICENCE` file somewhere inside of it.
 
 # Building
 Building Icosahedron can be quite different on some platforms. Personally, I use VSCode, so for the build toolchain, I recommend using CMake, and GCC as the compiler. Here's an example that you can add to your main `CMakeLists.txt` file:
