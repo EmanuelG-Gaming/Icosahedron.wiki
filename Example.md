@@ -1,7 +1,7 @@
 # Basics
 In game development, you'd want to have some action. So, for example, there could be objects that move and ones that don't. You may remember in physics class that mobiles have a position vector, a velocity vector, etc.
 
-As a result, you may want to change the position of an object continously, except computers are not really that good at doing continous calculations. Instead, they rely on discrete frames in order to display things, and frames get generated on the aforementioned `update()` loop. One idea is to simply increment position by velocity, with something like this:
+As a result, you may want to change the position of an object continously, except computers are not really that good at doing continous calculations. Instead, they rely on discrete frames in order to display things, and frames get generated on the aforementioned `update()` loop. One idea is to simply increment position by velocity, with something like this (note that incrementing a vector by a vector means component-wise addition):
 
 `position += velocity`
 
