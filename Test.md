@@ -1,0 +1,10 @@
+# Basics
+In game development, you'd want to have some action. So, for example, there could be objects that move and ones that don't. You may remember in physics class that mobiles have a position vector, a velocity vector, etc.
+
+As a result, you may want to change the position of an object continously, except computers are not really food at doing continous calculations. Instead, they rely on discrete frames in order to display things, and frames get generated on the aforementioned `update()` loop. You can simply increment position by velocity, with something like this:
+
+`position += velocity`
+
+Except how fast the app is updating depends on something called frames per second (FPS), and FPS are volatile! What? They are constantly changing, because your PC is doing things in the background, like running other apps, doing OS scheduling, etc. that may slow down your CPU. This is really bad if you want to have consistent physics.
+
+The solution is to find the length of the interval between the previous frame and the current frame, that we'll call delta time (∆t). To determine the distance travelled, we have to calculate the area under the curve (integral) from 0 to the current frame. There is a simple way to approximate this surface, and it is via Euler's method. It's basically summing up areas of vertical rectangles, and the following picture shows how it works:
