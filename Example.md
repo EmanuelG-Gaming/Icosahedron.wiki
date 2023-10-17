@@ -15,4 +15,6 @@ Essentially, the `dt` factor corrects for the variations in the runtime speed, a
 
 
 # Making a game
-We'll start off from the previous example. In order to visualize things, you'd need some way to write pixels to the screen, except Icosahedron doesn't do this directly, via a `draw_pixel()` command in `ic::Application`. You see, Icosahedron uses OpenGL as the graphics library, and in order to draw something, it sends geometric data to the GPU. This can then generate large amounts of pixels in parallel, which is obviously much faster than doing it on the CPU. To add callbacks to this behaviour, we use something called a "shader".
+We'll start off from the previous example. In order to visualize things, you'd need some way to write pixels to the screen, except Icosahedron doesn't do this directly, via a `draw_pixel()` command in `ic::Application`. You see, Icosahedron uses OpenGL as the graphics library, and in order to draw something, it sends geometric data to the GPU. The programs that run on the GPU are known as "shaders", and the graphics card can then use these shaders to generate large amounts of pixels in parallel, which makes the work easier for the CPU.
+
+In OpenGL, shaders are coded via GLSL, and fortunately, Icosahedron has a list of preset shaders that come as source code. 
