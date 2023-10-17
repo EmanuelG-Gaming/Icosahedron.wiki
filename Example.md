@@ -15,4 +15,4 @@ Essentially, the `dt` factor corrects for the variations in the runtime speed, a
 
 
 # Making a game
-We'll start off from the previous example. In order to visualize things, you'd need some way to write pixels to the screen, and Icosahedron is a no exception. 
+We'll start off from the previous example. In order to visualize things, you'd need some way to write pixels to the screen, except Icosahedron doesn't do this directly, via a `draw_pixel()` command in `ic::Application`. You see, 
