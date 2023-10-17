@@ -55,3 +55,19 @@ public:
        return true; 
    }
 ```
+
+This creates a heptagon with a circumcircle radius of 0.3, being rendered with a test shader. After compiling and running the app, this is the result:
+
+![Heptagon](https://raw.githubusercontent.com/EmanuelG-Gaming/Icosahedron/main/resources/screenshots/wiki/heptagon.png)
+
+Now, this isn't what you might have expected, because the heptagon looks stretched. This is because OpenGL attempts to fill the viewport based on the size of the image. A window that's mostly vertical will present a vertically-stretched image and vice-versa, and a window that's square will show equal stretching (i.e. a correct image).
+
+To understand this problem better, let's look at something else. A useful characteristic of a viewport is its *aspect ratio*. It is defined as the width of an image divided by its height. Icosahedron uses this ratio to calculate the orthographic projection that reverses this stretching. Such thing is avaiable inside the `ic::Camera2D` class. To use this structure, simply create an object as usual, and bind it to the shader in the game loop:
+
+`ic::Camera2D *camera = new ic::Camera2D();`
+
+`camera->use(testShader);`
+
+Running the code again will show correct results:
+
+![Heptagon aspect ratio](https://raw.githubusercontent.com/EmanuelG-Gaming/Icosahedron/main/resources/screenshots/wiki/heptagon-aspect-ratio.png)
