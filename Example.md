@@ -17,4 +17,41 @@ Essentially, the `dt` factor corrects for the variations in the runtime speed, a
 # Making a game
 We'll start off from the previous example. In order to visualize things, you'd need some way to write pixels to the screen, except Icosahedron doesn't do this directly, via a `draw_pixel()` command in `ic::Application`. You see, Icosahedron uses OpenGL as the graphics library, and in order to draw something, it sends geometric data to the GPU. The programs that run on the GPU are known as "shaders", and the graphics card can then use these shaders to generate large amounts of pixels in parallel, which makes the work easier for the CPU.
 
-In OpenGL, shaders are coded via GLSL, and fortunately, Icosahedron has a list of preset shaders that come as source code. 
+In OpenGL, shaders are coded via GLSL, and fortunately, Icosahedron has a list of preset shaders that come as source code.
+
+So, let's declare a shader like this:
+```
+ic::Shader *testShader;
+
+public:
+   bool load() override {
+       testShader = ic::ShaderLoader::get().load(shaders.meshShaderVertex2D, shaders.meshShaderFrag2D);
+       
+       return true;
+   }
+
+```
+
+As you can see, we're loading a shader that has both vertex and fragment code. This shader doesn't do anything graphics by itself, so let's declare a 2D mesh, which is a wrapper for 2D geometric data. The following code shows the usage:
+
+```
+ic::Shader *testShader;
+ic::Mesh2D *testMesh;
+
+public:
+   bool load() override {
+       testShader = ic::ShaderLoader::get().load(shaders.meshShaderVertex2D, shaders.meshShaderFrag2D);
+       testMesh = ic::GeometryGenerator::get().generate_regular_polygon_mesh(7, 0.3f);
+       
+       return true;
+   }
+
+   bool update(float dt) override {
+       clear_color(ic::Colors::blue);
+                  
+       shader->use();
+       testMesh->draw(shader);
+            
+       return true; 
+    }
+```
