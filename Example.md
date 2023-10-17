@@ -49,8 +49,8 @@ public:
    bool update(float dt) override {
        clear_color(ic::Colors::blue);
                   
-       shader->use();
-       testMesh->draw(shader);
+       testShader->use();
+       testMesh->draw(testShader);
             
        return true; 
    }
