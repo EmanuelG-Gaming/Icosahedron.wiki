@@ -71,3 +71,9 @@ To understand this problem better, let's look at something else. A useful charac
 Running the code again will show correct results:
 
 ![Heptagon aspect ratio](https://raw.githubusercontent.com/EmanuelG-Gaming/Icosahedron/main/resources/screenshots/wiki/heptagon-aspect-ratio.png)
+
+
+# Custom vertex attributes
+What is a vertex attribute? It is read-only data that's commonly passed in to a vertex shader. The fragment shader can then interpolate this data across the mesh. For example, positions are used to build the geometry of an object, texture coordinates are used to locate the points needed for sampling a texture (later).
+
+One attribute that we'll talk about is the color attribute. It is mostly used to "tint" an object, and 16.777.216 (256^3) possible colors in the visible light spectrum can be encoded in RGB space. We usually think of RGB as the three components of a 3D vector.
