@@ -166,5 +166,25 @@ A texture is a 2D image (even 1D or 3D textures *exist*) but we'll focus more on
 
 ![Texture](https://raw.githubusercontent.com/EmanuelG-Gaming/Icosahedron/main/resources/textures/sand.png)
 
-Here, we have a 64x64 sand image.
+Here, we have a 64x64 sand image. To use it, we'd load it via `load_png(filePath, parameters)`, and then bind it to the shader. `filePath` is, of course, the path to the file, and the `parameters` are optional, but contain information about texture wrapping, filtering and mipmapping.
 
+```
+// When loading
+ic::Texture *squareTexture;
+squareTexture = ic::TextureLoader::get().load_png("resources/textures/sand.png");
+```
+
+```
+// In the application loop
+testShader->use();
+camera->use(testShader);
+testMesh->draw(testShader);
+
+squareTexture->use();
+testSquare->draw(testShader);
+squareTexture->unuse();
+```
+
+The sand texture gets unused after drawing the square, because, if not, the other mesh would have the same texture. The result might not be that different at a first glance, but look at the graininess on the right mesh:
+
+![Applying the texture on a square]() 
