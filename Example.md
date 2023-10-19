@@ -77,3 +77,94 @@ Running the code again will show correct results:
 What is a vertex attribute? It is read-only data that's commonly passed in to a vertex shader. The fragment shader can then interpolate this data across the mesh. For example, positions are used to build the geometry of an object, texture coordinates are used to locate the points needed for sampling a texture (later).
 
 One attribute that we'll talk about is the color attribute. It is mostly used to "tint" an object, and 16.777.216 (256^3) possible colors in the visible light spectrum can be encoded in RGB space. We usually think of RGB as the three components of a 3D vector.
+
+To begin, let's add another mesh to the scene. This time, it will be a square, and to differentiate it better from  the other shape, let's use something called the *transformation matrix*, and nope, I'm not talking about the movie series, but about linear algebra. This type of matrix is used for linear transformations, and one of them is the translation of a shape.
+
+```
+ic::Mesh2D *testSquare;
+testSquare = ic::GeometryGenerator::get().generate_rectangle_mesh(0.2f, 0.2f);
+
+// Moves the shape 0.5 units to the right 
+testSquare->set_transformation(ic::Mat4x4().set_translation<2>({ 0.5f, 0.0f }));
+```
+
+Nothing here's too interesting, right? We are simply moving a shape, but these can be used to do way more things, like scaling, rotating, shearing, etc. Anyways, to add the attribute, we'll use the `mesh->add_attribute(location, index, dimensions, content)` function. The `location` parameter is not that important. `index` is used to locate the attribute number inside the shader, and in this case, it will be 1. `dimensions` is the number of coordinates of each attribute vector. `content` can be colors, floats, or integers, stored inside an `std::vector`:
+
+```
+std::vector<ic::Color> colors = {
+    ic::Colors::red, 
+    ic::Colors::green,
+    ic::Colors::blue,
+    ic::Colors::white
+};
+
+testSquare->add_attribute("colors", 1, 3, colors);
+testSquare->set_material(ic::MeshMaterial2D(ic::Colors::white, 0.1f));
+```
+
+```
+#include <Icosahedron/Core.h>
+
+class Example : public ic::Application {
+    ic::Shader *testShader;
+    ic::Mesh2D *testMesh;
+    ic::Mesh2D *testSquare;
+    ic::Camera2D *camera;
+
+    public:
+        bool init() override {
+            displayName = "Example window";
+            scaling = ic::WindowScaling::resizeable;
+            
+            return true;
+        }
+        
+        bool load() override {
+            testShader = ic::ShaderLoader::get().load(shaders.meshShaderVertex2D, shaders.meshShaderFrag2D);
+            testMesh = ic::GeometryGenerator::get().generate_regular_polygon_mesh(7, 0.3f);
+            testMesh->set_transformation(ic::Mat4x4().set_translation<2>({ -0.5f, 0.0f }));
+
+            std::vector<ic::Color> colors = {
+                ic::Colors::red, 
+                ic::Colors::green,
+                ic::Colors::blue,
+                ic::Colors::white
+            };
+
+            testSquare = ic::GeometryGenerator::get().generate_rectangle_mesh(0.2f, 0.2f);
+            testSquare->add_attribute("colors", 1, 3, colors);
+            testSquare->set_material(ic::MeshMaterial2D(ic::Colors::white, 0.1f));
+
+            testSquare->set_transformation(ic::Mat4x4().set_translation<2>({ 0.5f, 0.0f }));
+
+            camera = new ic::Camera2D();
+
+            return true;
+        }
+
+        bool update(float dt) override {
+            clear_color(ic::Colors::blue);
+
+            testShader->use();
+            camera->use(testShader);
+            testMesh->draw(testShader);
+            testSquare->draw(testShader);
+
+            return true; 
+        }
+};
+```
+
+Running the new code yields this result:
+
+![Vertex attributes]()
+
+# Textures
+In some scenarios, you may not just deal with shapes that have solid colors or gradients. You may also deal with shapes that are detailed, but how do you get *that* "detail"? You might say that adding extra geometry would help solve this problem, but complex objects may require thousands of triangles to render. By adding more extra geometry, just for *that* "detail", you would soon end up with an object that has a tremendously large amount of triangles, especially in 3D. One approach might be to use a `texture`.
+
+A texture is a 2D image (even 1D or 3D textures *exist*) but we'll focus more on the 2D case. As stated before, to sample a texture on different parts of a mesh, you need *texture coordinates*, and the two meshes that were in our program all had them. To start, let's load an image from the disk, and use it as the texture:
+
+![Texture](https://raw.githubusercontent.com/EmanuelG-Gaming/Icosahedron/main/resources/textures/sand.png)
+
+Here, we have a 64x64 sand image.
+
