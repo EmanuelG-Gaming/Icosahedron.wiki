@@ -7,7 +7,7 @@ As a result, you may want to change the position of an object continously, excep
 
 Except how fast the app is updating depends on something called frames per second (FPS), and FPS are volatile! What? They are constantly changing, because your PC is doing things in the background, like running other programs, doing OS scheduling, etc. that may slow down your CPU. This is really bad if you want to have consistent physics.
 
-The solution is to find the length of the interval between the previous frame and the current frame, that we'll call delta time (∆t). To determine the distance travelled, we have to calculate the area under the curve (integral) from 0 to the current frame. There is a simple way to approximate this surface, and it is via Euler's method. It's basically summing up areas of vertical rectangles, and the following picture shows how it works:
+The solution is to find the length of the interval between the previous frame and the current frame, that we'll call delta time (∆t). To determine the distance travelled, we have to calculate the area under the curve (integral) from 0 to the current frame. There is a simple way to approximate this surface, and it is via Euler's method. It's basically summing up areas of vertical rectangles, and the following picture shows how it works (keep in mind that this is done for all the coordinates of your choosen vector):
 
 ![Integral approximation](https://raw.githubusercontent.com/EmanuelG-Gaming/Icosahedron/main/resources/wiki/integral-approximation.png)
 
@@ -60,7 +60,7 @@ This creates a heptagon with a circumcircle radius of 0.3, being rendered with a
 
 ![Heptagon](https://raw.githubusercontent.com/EmanuelG-Gaming/Icosahedron/main/resources/screenshots/wiki/heptagon.png)
 
-Now, this isn't what you might have expected, because the heptagon looks stretched. This is because OpenGL attempts to fill the viewport based on the size of the image. A window that's mostly vertical will present a vertically-stretched image and vice-versa, and a window that's square will show equal stretching (i.e. a correct image).
+Now, this isn't what you might have expected, because the heptagon looks stretched. This is because OpenGL attempts to fill the viewport based on the size of the image. A window that's mostly vertical will present a vertically-stretched image and vice-versa, and a window that's square will show equal stretching (i.e. a correct image). This fact can be shown more clearly if the window is resized (`scaling = ic::WindowScaling::resizeable`).
 
 To understand this problem better, let's look at something else. A useful characteristic of a viewport is its *aspect ratio*. It is defined as the width of an image divided by its height. Icosahedron uses this ratio to calculate the orthographic projection that reverses this stretching. Such thing is avaiable inside the `ic::Camera2D` class. To use this structure, simply create an object as usual, and bind it to the shader in the game loop:
 
@@ -157,7 +157,7 @@ class Example : public ic::Application {
 
 Running the new code yields this result:
 
-![Vertex attributes]()
+![Vertex attributes](https://raw.githubusercontent.com/EmanuelG-Gaming/Icosahedron/main/resources/screenshots/wiki/vertex-attributes.png)
 
 # Textures
 In some scenarios, you may not just deal with shapes that have solid colors or gradients. You may also deal with shapes that are detailed, but how do you get *that* "detail"? You might say that adding extra geometry would help solve this problem, but complex objects may require thousands of triangles to render. By adding more extra geometry, just for *that* "detail", you would soon end up with an object that has a tremendously large amount of triangles, especially in 3D. One approach might be to use a `texture`.
@@ -187,4 +187,87 @@ squareTexture->unuse();
 
 The sand texture gets unused after drawing the square, because, if not, the other mesh would have the same texture. The result might not be that different at a first glance, but look at the graininess on the right mesh:
 
-![Applying the texture on a square]() 
+![Applying the texture on a square](https://raw.githubusercontent.com/EmanuelG-Gaming/Icosahedron/main/resources/screenshots/wiki/textured-square.png)
+
+And the full source code (don't forget to also free the resources when the application exits):
+
+```
+#include <Icosahedron/Core.h>
+
+class Example : public ic::Application {
+    ic::Shader *testShader;
+    ic::Mesh2D *testMesh;
+    ic::Mesh2D *testSquare;
+    ic::Camera2D *camera;
+
+    ic::Texture *squareTexture;
+
+    public:
+        bool init() override {
+            displayName = "Example window";
+            scaling = ic::WindowScaling::resizeable;
+            
+            return true;
+        }
+        
+        bool load() override {
+            squareTexture = ic::TextureLoader::get().load_png("resources/textures/sand.png");
+
+            testShader = ic::ShaderLoader::get().load(shaders.meshShaderVertex2D, shaders.meshShaderFrag2D);
+            testMesh = ic::GeometryGenerator::get().generate_regular_polygon_mesh(7, 0.3f);
+            testMesh->set_transformation(ic::Mat4x4().set_translation<2>({ -0.5f, 0.0f }));
+
+            std::vector<ic::Color> colors = {
+                ic::Colors::red, 
+                ic::Colors::green,
+                ic::Colors::blue,
+                ic::Colors::white
+            };
+
+            testSquare = ic::GeometryGenerator::get().generate_rectangle_mesh(0.2f, 0.2f);
+            testSquare->add_attribute("colors", 1, 3, colors);
+            testSquare->set_material(ic::MeshMaterial2D(ic::Colors::white, 0.1f));
+
+            testSquare->set_transformation(ic::Mat4x4().set_translation<2>({ 0.5f, 0.0f }));
+
+            camera = new ic::Camera2D();
+
+            return true;
+        }
+
+        bool update(float dt) override {
+            clear_color(ic::Colors::blue);
+
+            testShader->use();
+            camera->use(testShader);
+            testMesh->draw(testShader);
+
+            squareTexture->use();
+            testSquare->draw(testShader);
+            squareTexture->unuse();
+
+            return true; 
+        }
+
+        void dispose() override {
+            testShader->clear();
+
+            squareTexture->dispose();
+            
+            testMesh->dispose();
+            testSquare->dispose();
+        }
+};
+
+int main(int argc, char *argv[]) {
+    Example application;
+
+    if (application.construct(640, 480)) {
+        application.start();
+    }
+
+    return 0;
+}
+```
+
+At this point, you can experiment with different shape combinations, and maybe get familiarized with Icosahedron's renderer.
