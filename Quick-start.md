@@ -8,7 +8,6 @@ The following table's contents may be prone to change:
 | --- | --- |
 | graphics | For things graphics-related. Also contains a FreeType 2 wrapper that is made to render text to a `TextAtlas`. |
 | graphics/gl | OpenGL wrappers. |
-| files | Filesystem. |
 | input | Contains controllers for input devices such as your keyboard or your mouse. These are added and handled via `InputHandler`. |
 | audio | Audio-type abstractions. Currently supports music that plays across the entire scene. |
 | math | Header-only definitions to mathematical objects and functions. |
@@ -18,7 +17,7 @@ The following table's contents may be prone to change:
 | util | Utilities, like the `GeometryGenerator`. |
 | assets | Asset loaders. |
 
-The rest of the files that may not belong to the folders mentioned above are `Application`,  `Core`, and `Renderer`.
+The rest of the files that may not belong to the folders mentioned above are `Application` and `Renderer`.
 
 - `Application` is the starting point for an usual application made with Icosahedron;
 - `Core` contains include paths to almost all the headers of this library;
@@ -51,8 +50,8 @@ target_link_libraries(example PUBLIC Icosahedron)
 ```
 
 # Your very first app
-Here comes the actual coding. For starters, as mentioned before, use the `Core` part of the library. It includes (almost) all the other headers, except the extensions, that we'll get later to. After that, you'd create a class that inherits from `ic::Application`, while optionally overriding methods such as `init()`, `load()` or `update()`. Then, you'd add the main function, while checking if the application was sucessfully created, and then you'd start the app.
+Here comes the actual coding. This i=time, for starters, let's use the main part of the engine, except the extensions, that we'll get later to. After that, you'd create a class that inherits from `ic::Application`, while optionally overriding methods such as `init()`, `load()` or `update()`. Then, you'd add the main function, while checking if the application was sucessfully created, and then you'd start the app.
 
-In the [home](https://github.com/EmanuelG-Gaming/Icosahedron/wiki) page, we've talked about an overview of Icosahedron, where there is the source code for a similar application shown above, but I think you know that.
+In the [home](https://github.com/EmanuelG-Gaming/Icosahedron/wiki) page, we've talked about an overview of Icosahedron, where there is the source code for a similar application shown above, but I think you understand that.
 
 In the next chapter, I'm gonna show you a more complicated example.
