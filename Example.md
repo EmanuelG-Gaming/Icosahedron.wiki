@@ -88,7 +88,7 @@ testSquare = ic::GeometryGenerator::get().generate_rectangle_mesh(0.2f, 0.2f);
 testSquare->set_transformation(ic::Mat4x4().set_translation<2>({ 0.5f, 0.0f }));
 ```
 
-Nothing here's too interesting, right? We are simply moving a shape, but these can be used to do way more things, like scaling, rotating, shearing, etc. Anyways, to add the attribute, we'll use the `mesh->add_attribute(location, index, dimensions, content)` function. The `location` parameter is not that important. `index` is used to locate the attribute number inside the shader, and in this case, it will be 1. `dimensions` is the number of coordinates of each attribute vector. `content` can be colors, floats, or integers, stored inside an `std::vector`:
+Nothing here's too interesting, right? We are simply moving a shape, but these can be used to do way more things, like scaling, rotating, shearing, etc. Anyways, to add the attribute, we'll use the `mesh->add_attribute(index, dimensions, content)` function. `index` is used to locate the attribute number inside the shader, and in this case, it will be 1. `dimensions` is the number of coordinates of each attribute vector. `content` can be colors, floats, or integers, stored inside an `std::vector`:
 
 ```
 std::vector<ic::Color> colors = {
@@ -98,12 +98,23 @@ std::vector<ic::Color> colors = {
     ic::Colors::white
 };
 
-testSquare->add_attribute("colors", 1, 3, colors);
+testSquare->add_attribute(1, 3, colors);
 testSquare->set_material(ic::MeshMaterial2D(ic::Colors::white, 0.1f));
 ```
 
 ```
-#include <Icosahedron/Core.h>
+#include <Icosahedron/Application.h>
+#include <Icosahedron/util/GeometryGenerator.h>
+
+#include <Icosahedron/graphics/Colors.h>
+#include <Icosahedron/graphics/gl/Shaders.h>
+#include <Icosahedron/graphics/gl/Shader.h>
+
+#include <Icosahedron/scene/2d/Camera2D.h>
+#include <Icosahedron/scene/2d/Mesh2D.h>
+
+#include <Icosahedron/assets/loaders/ShaderLoader.h>
+
 
 class Example : public ic::Application {
     ic::Shader *testShader;
@@ -122,8 +133,10 @@ class Example : public ic::Application {
         bool load() override {
             testShader = ic::ShaderLoader::get().load(shaders.meshShaderVertex2D, shaders.meshShaderFrag2D);
             testMesh = ic::GeometryGenerator::get().generate_regular_polygon_mesh(7, 0.3f);
+            testMesh->set_material(ic::MeshMaterial2D(ic::Colors::white, 1.0f));
+            
             testMesh->set_transformation(ic::Mat4x4().set_translation<2>({ -0.5f, 0.0f }));
-
+            
             std::vector<ic::Color> colors = {
                 ic::Colors::red, 
                 ic::Colors::green,
@@ -132,7 +145,7 @@ class Example : public ic::Application {
             };
 
             testSquare = ic::GeometryGenerator::get().generate_rectangle_mesh(0.2f, 0.2f);
-            testSquare->add_attribute("colors", 1, 3, colors);
+            testSquare->add_attribute(1, 3, colors);
             testSquare->set_material(ic::MeshMaterial2D(ic::Colors::white, 0.1f));
 
             testSquare->set_transformation(ic::Mat4x4().set_translation<2>({ 0.5f, 0.0f }));
