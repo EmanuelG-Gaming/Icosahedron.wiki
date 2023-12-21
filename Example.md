@@ -284,3 +284,5 @@ int main(int argc, char *argv[]) {
 ```
 
 At this point, you can experiment with different shape combinations, and maybe get familiarized with Icosahedron's renderer.
+
+Next up, we are gonna show you how to make a Sokoban game clone.
