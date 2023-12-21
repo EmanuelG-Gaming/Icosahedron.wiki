@@ -1,0 +1,98 @@
+In the previous page, we've covered some of the basics in game development. This time, however, we can apply what we've learned, and make a game ourselves, kinda.
+
+The game that we'll cover is called Sokoban. Its name comes from the words "Warehouse keeper", in Japanese, and its objective is to push boxes towards desired locations, called "storage locations", as a warehouse worker. Most of the levels are puzzling, because some rooms are narrow, yet contain useful passages that can further help the player.
+
+The scene is organized in a tiled formation, meaning that objects are rendered as square sprites in a rectangular level. An array can be used to contigously store data about each tile's index in memory. Oftentimes, 2D arrays are used, but you can always convert them into one-dimensional tables, and access them via the function `index(x, y) = y * WIDTH + x`, where `WIDTH` is the width of the map, and `x` and `y` are the integer coordinates of the desired point.
+
+With that being said, let's look at the source code:
+```
+#include <Icosahedron/Application.h>
+#include <Icosahedron/util/GeometryGenerator.h>
+
+#include <Icosahedron/graphics/gl/Texture.h>
+#include <Icosahedron/graphics/gl/Shader.h>
+#include <Icosahedron/graphics/Colors.h>
+
+#include <Icosahedron/scene/2d/Mesh2D.h>
+#include <Icosahedron/scene/2d/Camera2D.h>
+
+#include <Icosahedron/assets/loaders/ShaderLoader.h>
+#include <Icosahedron/assets/loaders/TextureLoader.h>
+
+
+const std::size_t WIDTH = 10, HEIGHT = 10;
+
+class SokobanDemo : public ic::Application {
+    ic::Mesh2D tiledMesh;
+
+    ic::Texture texture;
+    ic::Camera2D camera;
+
+    ic::Shader shader;
+    float time;
+
+    public:
+        bool init() override {
+            displayName = "Sokoban demo";
+            
+            return true;
+        }
+        
+        bool load() override {
+            // Mesh
+            tiledMesh = ic::GeometryGenerator::get().generate_rectangle_mesh(0.5f, 0.5f);
+
+            shader = ic::ShaderLoader::get().load(shaders.meshShaderVertex2D, shaders.meshShaderFrag2D);
+            texture = ic::TextureLoader::get().load_png("resources/textures/wood.png");
+            
+            camera = ic::Camera2D();
+            camera.scale = 0.5f;
+            
+            time = 0.0f;
+
+            return true;
+        }
+
+        void window_size_changed(int w, int h) override {
+            camera.width = w;
+            camera.height = h;
+        }
+
+        bool handle_event(ic::Event event, float dt) override { 
+            return true;
+        }
+    
+        bool update(float dt) override {
+            time += dt;
+
+            clear_color(ic::Colors::blue);
+            
+            shader.use();
+            camera.use(shader);
+
+
+            // Draws textured tiles
+            texture.use();
+            for (int y = 0; y < HEIGHT; y++) {
+                for (int x = 0; x < WIDTH; x++) {
+                    ic::Mat4x4 translation = ic::Mat4x4().set_translation<2>({ (float) x, (float) y });
+
+                    tiledMesh.set_transformation(translation);
+                    tiledMesh.draw(shader);
+                }
+            }
+            
+            return true; 
+        }
+
+        void dispose() {
+            shader.clear();
+            texture.dispose();
+            tiledMesh.dispose();
+        }
+};
+```
+
+As you can see, we're instantiating a mesh once, then rendering it multiple times, with different matrix transformations. Each tile is rendered using a draw call, and behind the scenes, Icosahedron calls `glDrawElements` for each mesh draw call. The problem is, as the number of tiles increases, the amount of draw calls that have to be sent to the GPU also increases, and the graphics API has to make preparations before doing so (matrices, textures, uniforms, etc). If you have a lot of draw calls, they can, as a whole, cause an overhead for the CPU, and this is the case for our application, except we don't really see this effect for small numbers of tiles, and this depends on the geometry of each tile.
+
+The solution is to use a `Batch` that works by grouping each tile under one VAO (vertex array object), meaning that the program really has to execute only one draw call for the map. 
