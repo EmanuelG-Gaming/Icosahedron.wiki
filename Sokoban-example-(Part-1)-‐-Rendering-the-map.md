@@ -246,7 +246,50 @@ class SokobanDemo : public ic::Application {
 };
 ```
 
-Notice how we access each entry via a string? We also use and index an array, but, it doesn't stop there. We can also add the other elements of the scene, such as the boxes, the walls, or the "storage locations".
+Notice how we access each entry via a string? We also use and index an array, but, it doesn't stop there. We can also add the other elements of the scene, such as the boxes, the walls, or the "storage locations". A storage location is usually below the boxes and is partitioned on the floor, so we can render the player first, then the boxes, then the storage locations, and then the floor/walls, in a very simple "Z ordering".
+
+This usually means having multiple for loops to account for the depth in the scene, like this:
+```
+for (int y = 0; y < HEIGHT; y++) {
+    for (int x = 0; x < WIDTH; x++) {
+        std::string entryName;
+        switch (tileValues[y * WIDTH + x]) {
+            case 0:
+                entryName = "wood";
+                break;
+            case 1:
+                entryName = "stone";
+                break;
+            case 2:
+                entryName = "stone-bricks";
+                break;
+        }
+
+        renderer.draw_rectangle(tileBatch, tileAtlas.get_entry(entryName), x, y, 0.5f, 0.5f);
+    }
+}
+
+for (int y = 0; y < HEIGHT; y++) {
+    for (int x = 0; x < WIDTH; x++) {
+        if (discontinousSquares[y * WIDTH + x]) {
+            renderer.draw_rectangle(tileBatch, tileAtlas.get_entry("discontinuous-square"), x, y, 0.5f, 0.5f, ic::Colors::green);
+        }
+    }
+}
+
+for (int y = 0; y < HEIGHT; y++) {
+    for (int x = 0; x < WIDTH; x++) {
+        if (tileValues[y * WIDTH + x] == 3) {
+            renderer.draw_rectangle(tileBatch, tileAtlas.get_entry("box"), x, y, 0.5f, 0.5f);
+        }
+    }
+}
+
+// Player renderer
+renderer.draw_rectangle(tileBatch, tileAtlas.get_entry("white"), 2.0f, 1.0f, 0.5f, 0.5f, ic::Colors::yellow);
+```
+
+Yielding us this result:
 
 
 In the next chapter, we're gonna take a look at player controls.
