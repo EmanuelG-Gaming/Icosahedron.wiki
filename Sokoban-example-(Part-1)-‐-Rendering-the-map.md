@@ -246,6 +246,9 @@ class SokobanDemo : public ic::Application {
 };
 ```
 
-Notice how we access each entry via a string? We also use and index an array. In the next chapter, we're gonna take a look at player controls.
+Notice how we access each entry via a string? We also use and index an array, but, it doesn't stop there. We can also add the other elements of the scene, such as the boxes, the walls, or the "storage locations".
+
+
+In the next chapter, we're gonna take a look at player controls.
 
 
