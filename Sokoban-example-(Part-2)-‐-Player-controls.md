@@ -1,0 +1,1 @@
+In the previous chapter, we've looked at two different ways to render a tiled level: a method that uses separate meshes for each tile, and a method that batches each tile into one map that can be rendered using a draw call. This time, we'll focus more on the gameplay side of things. Remember how I've said that 
