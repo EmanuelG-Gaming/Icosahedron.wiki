@@ -101,7 +101,19 @@ Before we start optimizing, let's do a benchmark. The `windowing/FPS.cpp` exampl
 
 ```
 Separate meshes method:
+10x10 map: ~1900 FPS
+50x50 map: 290 FPS
+100x100 map: 83 FPS
+500x500 map: 3-4 FPS
+1000x1000 map: 1 FPS
+```
 
+```
 Batch method:
-
+10x10 map: 1960 FPS
+50x50 map: 352 FPS
+100x100 map: 105 FPS
+200x200 map: 27 FPS
+500x500 map: 5 FPS
+1000x1000 map: 1-2 FPS
 ```
