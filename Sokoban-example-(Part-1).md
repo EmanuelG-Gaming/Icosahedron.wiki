@@ -101,9 +101,10 @@ Before we start optimizing, let's do a benchmark. The `windowing/FPS.cpp` exampl
 
 ```
 Separate meshes method:
-10x10 map: ~1900 FPS
+10x10 map: 1905 FPS
 50x50 map: 290 FPS
 100x100 map: 83 FPS
+200x200 map: 22 FPS
 500x500 map: 3-4 FPS
 1000x1000 map: 1 FPS
 ```
@@ -117,3 +118,12 @@ Batch method:
 500x500 map: 5 FPS
 1000x1000 map: 1-2 FPS
 ```
+
+As you can see, the batch method's performance is barely above the mesh method's, but for small maps, this is relatively okay. Note that we could also cull entire tiles that are not being rendered on the viewport, but anyways.
+
+
+# Managing multiple textures
+In a tiled level, there are not just tiles that have the same texture, there could be multiple textures that are used at the same time. Because we've constrained the map to be rendered with only one draw call, it is not possible to use a single texture for each tile, or is it?
+
+Apparently, it is. If you've looked at older games' code, you'd see something called the "texture atlas", which is a large image that contains many smaller sub-images. OpenGL can then sample texture coordinates at those rectangular entries.  
+
