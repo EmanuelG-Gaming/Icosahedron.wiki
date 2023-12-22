@@ -125,11 +125,11 @@ As you can see, the batch method's performance is barely above the mesh method's
 
 
 # Managing multiple textures
-In a tiled level, there are not just tiles that have the same texture, there could be multiple textures that are used at the same time. Because we've constrained the map to be rendered with only one draw call, it is not possible to use a single texture for each tile, or is it?
+In a tiled level, there are not just tiles that have the same texture, there could be multiple textures that are used at the same time. Because we've constrained the map to be rendered with only one draw call, it is not possible to use a single texture made for multiple tiles, or is it?
 
-Apparently, it is. If you've looked at older games' code, you'd see something called the "texture atlas", which is a large image that contains many smaller entries. We still use one texture for the map, but we assign different sampling coordinates for each image.
+Apparently, it is. If you've looked at older games' source code, you'd see something called the "texture atlas", which is a large image that contains many smaller entries. We still use one texture for the map, but we assign different sampling coordinates for each image.
 
-Okay, so how do you make one of these? You can draw these by hand, but you can also use Icosahedron's packer that automatically puts said images in an atlas:
+Okay, so how do you make one of these? You can draw one of these by hand, but you can also use Icosahedron's packer that automatically groups said images into an atlas:
 
 ```
 #include <Icosahedron/Application.h>
@@ -249,6 +249,7 @@ class SokobanDemo : public ic::Application {
 Notice how we access each entry via a string? We also use and index an array, but, it doesn't stop there. We can also add the other elements of the scene, such as the boxes, the walls, or the "storage locations". A storage location is usually below the boxes and is partitioned on the floor, so we can render the player first, then the boxes, then the storage locations, and then the floor/walls, in a very simple "Z ordering".
 
 This usually means having multiple for loops to account for the depth in the scene, like this:
+
 ```
 for (int y = 0; y < HEIGHT; y++) {
     for (int x = 0; x < WIDTH; x++) {
