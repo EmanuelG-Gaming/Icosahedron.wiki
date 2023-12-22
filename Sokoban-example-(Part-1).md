@@ -95,4 +95,13 @@ class SokobanDemo : public ic::Application {
 
 As you can see, we're instantiating a mesh once, then rendering it multiple times, with different matrix transformations. Each tile is rendered using a draw call, and behind the scenes, Icosahedron calls `glDrawElements` for each mesh draw call. The problem is, as the number of tiles increases, the amount of draw calls that have to be sent to the GPU also increases, and the graphics API has to make preparations before doing so (matrices, textures, uniforms, etc). If you have a lot of draw calls, they can, as a whole, cause an overhead for the CPU, and this is the case for our application, except we don't really see this effect for small numbers of tiles, and this depends on the geometry of each tile.
 
-The solution is to use a `Batch` that works by grouping each tile under one VAO (vertex array object), meaning that the program really has to execute only one draw call for the map. 
+The solution is to use a `Batch` that works by grouping each tile under one VAO (vertex array object), meaning that the program really has to execute only one draw call for the map. This *does* limit the amount of uniforms that we can use, because they are variables that are constant between each draw call, yet can be changed over time.
+
+Before we start optimizing, let's do a benchmark. The `windowing/FPS.cpp` example calculates the amount of frames per second of an app. Modifying this to account for our tile rendering, we get these results, on my laptop, with VSync off:
+
+```
+Separate meshes method:
+
+Batch method:
+
+```
