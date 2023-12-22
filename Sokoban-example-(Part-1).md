@@ -1,3 +1,5 @@
+# Prologue
+
 In the previous page, we've covered some of the basics in game development. This time, however, we can apply what we've learned, and make a game ourselves, kinda.
 
 The game that we'll cover is called Sokoban. Its name comes from the words "Warehouse keeper", in Japanese, and its objective is to push boxes towards desired locations, called "storage locations", as a warehouse worker. Most of the levels are puzzling, because some rooms are narrow, yet contain useful passages that can further help the player.
@@ -127,10 +129,123 @@ In a tiled level, there are not just tiles that have the same texture, there cou
 
 Apparently, it is. If you've looked at older games' code, you'd see something called the "texture atlas", which is a large image that contains many smaller entries. We still use one texture for the map, but we assign different sampling coordinates for each image.
 
-Okay, so how do you make one of these? You can draw these by hand, but you can also use Icosahedron's packer that automatically puts said images in an atlas.
+Okay, so how do you make one of these? You can draw these by hand, but you can also use Icosahedron's packer that automatically puts said images in an atlas:
+
+```
+#include <Icosahedron/Application.h>
+#include <Icosahedron/util/GeometryGenerator.h>
+
+#include <Icosahedron/graphics/gl/Texture.h>
+#include <Icosahedron/graphics/gl/Shader.h>
+#include <Icosahedron/graphics/Colors.h>
+#include <Icosahedron/graphics/gl/Batch.h>
+#include <Icosahedron/graphics/gl/TextureAtlas.h>
+
+#include <Icosahedron/scene/2d/Mesh2D.h>
+#include <Icosahedron/scene/2d/Camera2D.h>
+
+#include <Icosahedron/assets/loaders/ShaderLoader.h>
+#include <Icosahedron/assets/loaders/TextureLoader.h>
+
+#include <array>
+
+const std::size_t WIDTH = 10, HEIGHT = 10;
+const std::size_t AREA = WIDTH * HEIGHT;
 
 
+class SokobanDemo : public ic::Application {
+    ic::Batch tileBatch;
+    ic::TextureAtlas tileAtlas;
 
+    ic::Texture texture;
+    ic::Camera2D camera;
 
+    ic::Shader shader;
+    float time;
+
+    std::array<int, AREA> tileValues;
+
+    
+    public:
+        bool init() override {
+            displayName = "Sokoban demo";
+            
+            return true;
+        }
+        
+        bool load() override {
+            memset(&tileValues, 0, sizeof(tileValues));
+            tileValues[0] = 1;
+            tileValues[2] = 2;
+
+            tileBatch = ic::Batch(10000, ic::TRIANGLES);
+            tileAtlas = ic::TextureAtlas(256, 256);
+            tileAtlas.add_entry("wood", "resources/textures/wood.png");
+            tileAtlas.add_entry("stone", "resources/textures/stone.png");
+            tileAtlas.add_entry("stone-bricks", "resources/textures/stone-bricks.png");
+            
+            shader = ic::ShaderLoader::get().load(shaders.basicTextureShaderVertex2D, shaders.basicTextureShaderFrag2D);
+            
+            camera = ic::Camera2D();
+            camera.scale = 0.5f;
+            
+            time = 0.0f;
+
+            return true;
+        }
+
+        void window_size_changed(int w, int h) override {
+            camera.width = w;
+            camera.height = h;
+        }
+
+        bool handle_event(ic::Event event, float dt) override { 
+            return true;
+        }
+    
+        bool update(float dt) override {
+            time += dt;
+
+            clear_color(ic::Colors::blue);
+            
+            shader.use();
+            camera.use(shader);
+
+            tileAtlas.use();
+            
+            // Draws textured tiles
+            for (int y = 0; y < HEIGHT; y++) {
+                for (int x = 0; x < WIDTH; x++) {
+                    std::string entryName;
+                    switch (tileValues[y * WIDTH + x]) {
+                        case 0:
+                            entryName = "wood";
+                            break;
+                        case 1:
+                            entryName = "stone";
+                            break;
+                        case 2:
+                            entryName = "stone-bricks";
+                            break;
+                    }
+
+                    renderer.draw_rectangle(tileBatch, tileAtlas.get_entry(entryName), x, y, 0.5f, 0.5f);
+                }
+            }
+
+            tileBatch.render();
+
+            return true; 
+        }
+
+        void dispose() {
+            shader.clear();
+            tileAtlas.dispose();
+            tileBatch.dispose();
+        }
+};
+```
+
+Notice how we access each entry via a string? We also use and index an array. In the next chapter, we're gonna take a look at player controls.
 
 
