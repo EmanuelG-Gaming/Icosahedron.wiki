@@ -125,5 +125,12 @@ As you can see, the batch method's performance is barely above the mesh method's
 # Managing multiple textures
 In a tiled level, there are not just tiles that have the same texture, there could be multiple textures that are used at the same time. Because we've constrained the map to be rendered with only one draw call, it is not possible to use a single texture for each tile, or is it?
 
-Apparently, it is. If you've looked at older games' code, you'd see something called the "texture atlas", which is a large image that contains many smaller sub-images. OpenGL can then sample texture coordinates at those rectangular entries.  
+Apparently, it is. If you've looked at older games' code, you'd see something called the "texture atlas", which is a large image that contains many smaller entries. We still use one texture for the map, but we assign different sampling coordinates for each image.
+
+Okay, so how do you make one of these? You can draw these by hand, but you can also use Icosahedron's packer that automatically puts said images in an atlas.
+
+
+
+
+
 
