@@ -22,9 +22,32 @@ camera.position.y() = playerPosition.y();
 renderer.draw_rectangle(tileBatch, tileAtlas.get_entry("white"), playerPosition.x(), playerPosition.y(), 0.5f, 0.5f, ic::Colors::yellow);
 ```
 
-Because this is a turn-based game, the app calls the `bool turn(int newPlayerPositionX, int newPlayerPositionY)` function when the player tries to move. The boolean flag tells us if the player succeeds or fails doing so.
+Because this is a turn-based game, the app calls the `bool turn(int newPlayerPositionX, int newPlayerPositionY)` function when the player tries to move. The boolean flag tells us if the player succeeds or fails doing so, and is implemented as follows: 
 
 ```
+bool turn(int newPlayerPositionX, int newPlayerPositionY) {
+    if (is_wall_at(newPlayerPositionX, newPlayerPositionY)) {
+        return false;
+    }
 
+    if (is_box_at(newPlayerPositionX, newPlayerPositionY)) {
+        int dx = newPlayerPositionX - playerPosition.x();
+        int dy = newPlayerPositionY - playerPosition.y();
+
+        int nextPosX = newPlayerPositionX + dx;
+        int nextPosY = newPlayerPositionY + dy;
+
+        // Trivial case: don't push if there's a second box
+        if (is_box_at(nextPosX, nextPosY) || is_wall_at(nextPosX, nextPosY)) {
+            return false;
+        }
+    }
+
+
+    return true;
+}
 ```
 
+The `is_<something>_at` methods are mostly applications of the `y * WIDTH + x` formula, but we can place boundary conditions so that the player cannot push boxes outside the level rectangle, because it would most likely cause a crash. However, addings walls on the perimeter of the level might save us some time on the computation, as we don't have to place if conditions around those functions.
+
+We can add player movement via the keyboard (WASD - arrow keys).
