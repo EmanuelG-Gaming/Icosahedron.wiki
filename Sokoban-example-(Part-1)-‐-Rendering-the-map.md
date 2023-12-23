@@ -4,7 +4,7 @@ In the previous page, we've covered some of the basics in game development. This
 
 The game that we'll cover is called Sokoban. Its name comes from the words "Warehouse keeper", in Japanese, and its objective is to push boxes towards desired locations, called "storage locations", as a warehouse worker. Most of the levels are puzzling, because some rooms are narrow, yet contain useful passages that can further help the player.
 
-The scene is organized in a tiled formation, meaning that objects are rendered as square sprites in a rectangular level. An array can be used to contigously store data about each tile's index in memory. Oftentimes, 2D arrays are used, but you can always convert them into one-dimensional tables, and access them via the function `index(x, y) = y * WIDTH + x`, where `WIDTH` is the width of the map, and `x` and `y` are the integer coordinates of the desired point.
+The scene is organized in a tiled formation, meaning that objects are rendered as square sprites in a rectangular level. An array can be used to discretely and contigously store data about each tile's index in memory. Oftentimes, 2D arrays are used, but you can always convert them into one-dimensional tables, and access them via the function `index(x, y) = y * WIDTH + x`, where `WIDTH` is the width of the map, and `x` and `y` are the integer coordinates of the desired point.
 
 With that being said, let's look at the source code:
 ```
