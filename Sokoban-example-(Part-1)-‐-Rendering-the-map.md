@@ -251,6 +251,7 @@ Notice how we access each entry via a string? We also use and index an array, bu
 This usually means having multiple for loops to account for the depth in the scene, like this:
 
 ```
+// Draws textured tiles
 for (int y = 0; y < HEIGHT; y++) {
     for (int x = 0; x < WIDTH; x++) {
         std::string entryName;
@@ -265,22 +266,21 @@ for (int y = 0; y < HEIGHT; y++) {
                 entryName = "stone-bricks";
                 break;
         }
-
         renderer.draw_rectangle(tileBatch, tileAtlas.get_entry(entryName), x, y, 0.5f, 0.5f);
     }
 }
-
 for (int y = 0; y < HEIGHT; y++) {
     for (int x = 0; x < WIDTH; x++) {
-        if (discontinousSquares[y * WIDTH + x]) {
+        if (overlays[y * WIDTH + x] == 1) {
+            // Partitions
             renderer.draw_rectangle(tileBatch, tileAtlas.get_entry("discontinuous-square"), x, y, 0.5f, 0.5f, ic::Colors::green);
         }
     }
 }
-
 for (int y = 0; y < HEIGHT; y++) {
     for (int x = 0; x < WIDTH; x++) {
-        if (tileValues[y * WIDTH + x] == 3) {
+        if (boxes[y * WIDTH + x] == 1) {
+            // Boxes
             renderer.draw_rectangle(tileBatch, tileAtlas.get_entry("box"), x, y, 0.5f, 0.5f);
         }
     }
