@@ -50,4 +50,104 @@ bool turn(int newPlayerPositionX, int newPlayerPositionY) {
 
 The `is_<something>_at` methods are mostly applications of the `y * WIDTH + x` formula, but we can place boundary conditions so that the player cannot push boxes outside the level rectangle, because it would most likely cause a crash. However, addings walls on the perimeter of the level might save us some time on the computation, as we don't have to place if conditions around those functions.
 
-We can add player movement via the keyboard (WASD - arrow keys).
+To add player movement, one can do that via the keyboard (WASD - arrow keys) or by using the cursor at desired locations around the player. The first thing we'll gonna do is add a function that moves the player and the box (if there is) by a specific amount, depending on the turn:
+
+```
+void move_by(int dx, int dy) {
+    int nextPosX = playerPosition.x() + dx;
+    int nextPosY = playerPosition.y() + dy;
+
+    if (turn(nextPosX, nextPosY)) {
+        playerPosition.x() = nextPosX;
+        playerPosition.y() = nextPosY;
+
+        if (is_box_at(playerPosition.x(), playerPosition.y())) {
+            boxes[playerPosition.y() * WIDTH + playerPosition.x()] = 0;
+            boxes[(playerPosition.y() + dy) * WIDTH + (playerPosition.x() + dx)] = 1;
+        }
+    }
+}
+```
+
+Then we implement the keyboard controls themselves:
+
+```
+ic::KeyboardController *keyboard = new ic::KeyboardController();
+keyboard->add_key_down_action([this]() {
+    move_by(0, 1);
+}, KEY_W);
+
+// Rest of the ASD keys...
+
+keyboard->add_key_down_action([this]() {
+    move_by(0, 1);
+}, KEY_UP);
+keyboard->add_key_down_action([this]() {
+    move_by(-1, 0);
+}, KEY_LEFT);
+keyboard->add_key_down_action([this]() {
+    move_by(0, -1);
+}, KEY_DOWN);
+keyboard->add_key_down_action([this]() {
+    move_by(1, 0);
+}, KEY_RIGHT);
+ic::InputHandler::get().add_input(keyboard, "WASD");
+```
+
+This is nice and all, but what about the cursor? This latter method takes into account the scaling and position of the camera:
+
+```
+bool mouseHeld = false;
+```
+
+```
+ic::MouseController *controller = new ic::MouseController();
+controller->add_mouse_down_action([this]() {
+    ic::Vec2i p = ic::InputHandler::get().find_mouse("mouse")->get_cursor_position();
+    ic::Vec2f pos = { p.x() * 1.0f, p.y() * 1.0f };
+    ic::Vec2f levelPos = camera.unproject(pos);
+    if (point_inside_rectangle(levelPos.x(), levelPos.y(), playerPosition.x(), playerPosition.y(), 1.5f, 1.5f)) {
+        mouseHeld = true;
+    }
+});
+controller->add_mouse_up_action([this]() {
+    if (!mouseHeld) return;
+    ic::Vec2i p = ic::InputHandler::get().find_mouse("mouse")->get_cursor_position();
+    ic::Vec2f pos = { p.x() * 1.0f, p.y() * 1.0f };
+    ic::Vec2f levelPos = camera.unproject(pos);
+    for (int i = 0; i < 4; i++) {
+        ic::Vec2i dir = cardinalDirections[i];
+        int nextPosX = playerPosition.x() + dir.x();
+        int nextPosY = playerPosition.y() + dir.y();
+        if (point_inside_rectangle(levelPos.x(), levelPos.y(), nextPosX, nextPosY, 0.25f, 0.25f)) {
+            move_by(dir.x(), dir.y());
+            break;
+        }
+    }
+    mouseHeld = !mouseHeld;
+});
+ic::InputHandler::get().add_input(controller, "mouse");
+```
+
+Then we draw the graphical indicators when the mouse is held down:
+
+```
+// Mouse hold indicator
+if (mouseHeld) {
+    for (int i = 0; i < 4; i++) {
+        // The four unit vectors that point to the semiaxes of the Cartesian plane:
+        // vec2(1, 0),
+        // vec2(0, 1),
+        // vec2(-1, 0),
+        // vec2(0, -1)
+        ic::Vec2i dir = cardinalDirections[i];
+
+        int nextX = playerPosition.x() + dir.x();
+        int nextY = playerPosition.y() + dir.y();
+        if (!turn(nextX, nextY)) continue;
+        renderer.draw_rectangle(tileBatch, tileAtlas.get_entry("circle"), nextX, nextY, 0.25f, 0.25f);
+    }
+}
+```
+
+We are almost close, but did you notice how choppy the player movement is? The camera seems to change position *instantly* as the player walks. One solution is to linearly interpolate the player's and the boxes' positions. 
