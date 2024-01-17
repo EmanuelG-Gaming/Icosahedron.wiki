@@ -2,7 +2,7 @@ We've looked at two player movement methods: one that uses the mouse while the o
 
 Every animation (including the one that we'll talk about) requires timing, and animations can have keyframes. In our case, the keyframes are at the previous position and the next position, and we'll linearly interpolate between those, in an arbitrary interval of time, that we'll call `MOVE_TIME`.
 
-Anyways, to implement animations, let's define a floating-point shown position, a previous position and whether or not the player is moving:
+Let's define a floating-point shown position, a previous position and whether or not the player is moving:
 
 ```
 ic::Vec2i playerPosition, previousPlayerPosition;
