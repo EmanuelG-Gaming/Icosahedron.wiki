@@ -2,8 +2,6 @@ We've looked at two player movement methods: one that uses the mouse while the o
 
 Every animation (including the one that we'll talk about) requires timing, and animations can have keyframes. In our case, the keyframes are at the previous position and the next position, and we'll linearly interpolate between those, in an arbitrary interval of time, that we'll call `MOVE_TIME`.
 
-Because the player can move one crate at a time, there is no need to do some data structure gibberish with the crates, in order to make `The Newest and most Advanced Crate Animation Routine V69`.
-
 Anyways, to implement animations, let's define a floating-point shown position, a previous position and whether or not the player is moving:
 
 ```
@@ -61,11 +59,13 @@ bool update(float dt) override {
 }
 ```
 
-This looks better, but to make the movement feel less robotic, we can add a shaping function that takes the `t` value that we've just calculated and returns another number that represents how the action will evolve over time. One such example is the `smoothstep` function that is available in the `Icosahedron/math/Interpolation.h` header and it looks like a sigmoid curve, too:
+This looks better, but to make the movement feel less robotic, we can add a shaping function that takes the `t` value that we've just calculated and returns another number that represents how the action will evolve over time. One such example is the `smoothstep` function that is available in the `Icosahedron/math/Interpolation.h` header. It looks like a sigmoid curve, too:
 
 ```
 shownPlayerPosition = previousPlayerPosition.as<float>().interpolate(floatPos, ic::Interpolation::get().smoothstep(t));
 ```
+
+Also, what about the boxes? Because the player can move one crate at a time, there is no need to do some data structure gibberish with the crates, in order to make `The Newest and most Advanced Crate Animation Routine V69`.
 
 
  
