@@ -65,7 +65,63 @@ This looks better, but to make the movement feel less robotic, we can add a shap
 shownPlayerPosition = previousPlayerPosition.as<float>().interpolate(floatPos, ic::Interpolation::get().smoothstep(t));
 ```
 
-Also, what about the boxes? Because the player can move one crate at a time, there is no need to do some data structure gibberish with the crates, in order to make `The Newest and most Advanced Crate Animation Routine V69`.
+Also, what about the boxes? Because the player can move one crate at a time, there is no need to do some data structure gibberish with the crates, in order to make `The Newest and most Advanced Crate Animation Routine V69`. It is easy to calculate the moving position of a box that's being pushed, it is literally the direction vector of the movement plus the interpolated player's position.
+
+To do so, let's define the aforementioned direction vector and whether or not a box is pushed:
+
+```
+ic::Vec2f pushDir;
+bool isBoxPushed = false;
+```
+
+Then, when the player turns, we'll set these variables accordingly. Please note that we'll not directly put the box at this moment, only when it has been fully pushed:
+
+```
+if (is_box_at(playerPosition.x(), playerPosition.y())) {
+    boxes[playerPosition.y() * WIDTH + playerPosition.x()] = 0;
+
+    pushDir = { (float) dx, (float) dy };
+    isBoxPushed = true;
+}
+```
+
+Then, in the animation section in the `update()` method:
+
+```
+bool update(float dt) override {
+    if (playerMoving) {
+        // ...
+        shownBoxPosition = shownPlayerPosition + pushDir;
+
+        if (time >= MOVE_TIME) {
+            shownPlayerPosition = floatPos;
+            shownBoxPosition = floatPos + pushDir;
+
+            time = 0.0f;
+            playerMoving = false;
+
+            if (isBoxPushed) {
+                boxes[(playerPosition.y() + pushDir.y()) * WIDTH + (playerPosition.x() + pushDir.x())] = 1;
+                isBoxPushed = false;
+            }
+        }
+    }
+
+    // ...
+}
+```
+
+```
+bool turn(int newPlayerPositionX, int newPlayerPositionY) {
+     // Do not do a turn when the player is still moving (this fixes the instant movement when the input is spammed)
+     if (playerMoving) {
+         return false;
+     }
+
+     //...
+}
+```
+
 
 
  
