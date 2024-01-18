@@ -74,7 +74,7 @@ ic::Vec2f pushDir;
 bool isBoxPushed = false;
 ```
 
-Then, when the player turns, we'll set these variables accordingly. Please note that we'll not directly put the box at this moment, only when it has been fully pushed:
+Then, when the player turns, we'll set these variables accordingly. Please note that we'll not directly put the box at this moment, only when it has been fully pushed, because there would be a copy of the box on the direction of displacement, otherwise:
 
 ```
 if (is_box_at(playerPosition.x(), playerPosition.y())) {
@@ -122,6 +122,35 @@ bool turn(int newPlayerPositionX, int newPlayerPositionY) {
 }
 ```
 
+# Levels
 
+Previously, our game only has one level, with no way of finishing. However, this section will .
 
+First of all, we'll make five levels for the game, but you can add more of them, if you want. A level will contain the width and height and three tilesets.
+
+```
+struct Level {
+    std::size_t width, height;
+    int *tileValues, *boxes, *overlays;
+
+    Level(std::size_t w, std::size_t h) {
+        width = w;
+        height = h;
+
+        tileValues = boxes = overlays = new int[width * height];
+        memset(&tileValues, 0, sizeof(tileValues));
+        memset(&overlays, 0, sizeof(overlays));
+        memset(&boxes, 0, sizeof(boxes));
+    }
+};
+```
+
+A list of levels comes in handy...
+
+```
+Level *currentLevel = nullptr;
+std::vector<Level> levels;
+int levelIndex = 0;
+```
  
+We'll skip over each level layout, but you can browse the source code to find them.
