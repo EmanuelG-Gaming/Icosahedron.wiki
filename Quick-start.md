@@ -24,30 +24,98 @@ The rest of the files that may not belong to the folders mentioned above are `Ap
 - `Renderer` has functions for rendering geometry;
 - `Global` provides entry for global-scope variables, like the window size via `IC_WINDOW_WIDTH` and `IC_WINDOW_HEIGHT`.
 
-# Building
-Building Icosahedron can be quite different on some platforms. Personally, I use VSCode, so for the build toolchain, I recommend using CMake, and GCC as the compiler. Here's an example that you can add to your main `CMakeLists.txt` file:
+# Building the code
+For some, this can be pretty straightforward, but here it is:
+
+(Assuming you've got OpenGL >= 3.0 support on your computer)
+
+## On Windows
+
+Note: Dependencies are already provided and can be extended through the `third-party` folder.
+
+### Visual studio code (VScode):
+
+- Download the C/C++ extension on [their website](https://marketplace.visualstudio.com/items?itemName=ms-vscode.cpptools), and CMake  tools might come in handy;
+- Install MingW with CMake;
+- Clone this repository;
+- Open Visual Studio Code;
+- Write some code or use an example;
+- Build the project;
+- Run it.
+
+## On Linux:
+Note: Some libraries like SoLoud and GLAD are already ready for linkage, but the other libraries have to be installed through the package manager. We will use development (shared) packages for Debian distros.
+
+To get started, run the following commands to install the dependencies:
+
+### For Arch-distributions:
+```
+sudo pacman -S cmake g++
+sudo pacman -S sdl2
+sudo pacman -S sdl2_image
+sudo pacman -S freetype2
+```
+
+### For Debian-distributions:
+```
+sudo apt install cmake g++
+sudo apt install libsdl2-dev
+sudo apt install libsdl2-image-dev
+sudo apt install libfreetype6-dev
+```
+### For RHEL (dnf)-distributions:
+```
+sudo dnf install cmake g++
+sudo dnf install SDL2-devel
+sudo dnf install SDL2_image-devel
+sudo dnf install freetype-devel
+```
+
+If you haven't got OpenGL installed, especially on ( virtual machine? ) Debian, do so by typing this command to install the MESA OGL driver:
 
 ```
-add_project(example-project)
-add_executable(example "src/Example.cpp")
-
-# Libraries
-find_package(OpenGL REQUIRED COMPONENTS OpenGL)
-find_package(OpenGL)
-
-link_directories(${SDL2_LIBRARIES}
-    ${FREETYPE2_LIBRARIES}
-)
-
-include_directories(${CMAKE_CURRENT_BINARY_DIR} ${SDL2_INCLUDES}
-    ${FREETYPE2_INCLUDES}
-)
-
-target_link_libraries(example PUBLIC freetype)
-target_include_directories(example PRIVATE ${FREETYPE2_INCLUDES})
-
-target_link_libraries(example PUBLIC Icosahedron)
+sudo apt install libgl1-mesa-dev
 ```
+
+To check if you have installed the OpenGL driver, along with supported extensions, run this command:
+
+```
+glxinfo | grep OpenGL
+```
+
+
+### The actual building:
+Clone this repository by clicking the green button above the engine's file system or by typing the following command:
+```
+git clone https://github.com/EmanuelG-Gaming/Icoshedron
+```
+
+Then, create a folder named "build" in the root directory of the project:
+```
+mkdir build
+```
+
+To get the configuration files, go to the build folder and execute:
+```
+cd build
+cmake ..
+```
+
+To compile the executable files, do:
+```
+cmake --build .
+```
+
+There are two executables being created.
+
+
+
+
+### Note:
+
+If you've managed to build this project successfully, you may see a `build` folder with executables named `examples` and `main`.
+On Windows, you can run `./build/main.exe` or `./build/examples.exe` to start your application.
+On Linux, you can do `./build/main` or `./build/examples` on the project's directory to start your application.
 
 # Your very first app
 Here comes the actual coding. This time, for starters, let's use the main part of the engine, except the extensions, that we'll get later to. After that, you'd create a class that inherits from `ic::Application`, while optionally overriding methods such as `init()`, `load()` or `update()`. Then, you'd add the main function, while checking if the application was sucessfully created, and then you'd start the app.
