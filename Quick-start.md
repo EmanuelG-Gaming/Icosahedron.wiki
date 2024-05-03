@@ -70,7 +70,7 @@ For detailed information about OpenGL, you'd type `glxinfo | grep OpenGL` on you
 
 Rarely, and it happens, but you might not have got those drivers preinstalled, like what happened when I used Debian in a virtual machine. To fix this, I typed `sudo apt install libgl1-mesa-dev` to install the shared OpenGL MESA driver for AMD.
 
-If you have any issues that are not present in this section, feel free to submit them on this repo, and you might have the chance to get them **here**.
+If you have any issues that are not present in this section, feel free to submit them on this repo, and you might have the chance to get their solutions present **here**.
 
 
 # Your very first app
