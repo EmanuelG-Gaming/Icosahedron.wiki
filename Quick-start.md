@@ -24,10 +24,68 @@ The rest of the files that may not belong to the folders mentioned above are `Ap
 - `Renderer` has functions for rendering geometry;
 - `Global` provides entry for global-scope variables, like the window size via `IC_WINDOW_WIDTH` and `IC_WINDOW_HEIGHT`.
 
-# Building the code
-For some, this can be pretty straightforward, but here it is:
+# For starters
 
-(Assuming you've got OpenGL >= 3.0 support on your computer)
+There are 4 steps in doing this: downloading the repository, preparing the dependencies, setting up the project then building it.
+There is also the optional troubleshooting step.
+
+
+## 1) Downloading the Repository
+First, if you want to install the repository via the command line, you need Git on all 3 operating system platforms. You can clone the project via the `git clone https://github.com/EmanuelG-Gaming/Icosahedron` command on the terminal, but you can also do that by going to the repository page, then clicking the green code button then downloading as a .zip file.
+
+## 2) Preparing Dependencies
+
+On Windows, you'll need to install CMake from their [official website](https://cmake.org/download/), and the rest of the dependencies are already provided via the `third-party` folder. For OpenGL, you might want to install the graphics drivers (AMD or NVidia) to get the latest version, because Windows' default software renderer only provides OpenGL 1.1, yet Icosahedron works on OpenGL versions as early as 3.3.
+
+On Linux/UNIX, dependencies have to be installed via the package manager. OpenGL is not provided by the kernel, meaning that you have to install the graphics drivers yourself in order to get the latest version of OpenGL, but some distributions may provide graphics drivers out of the box.
+
+Below are the commands necessary for downloading the shared binaries required by Icosahedron: (I haven't found a way to do something similar to Windows, where dependencies are already provided via the aforementioned `third-party` folder)
+
+For Arch-distributions:
+```
+sudo pacman -S sdl2 sdl2_image
+sudo pacman -S freetype2
+```
+
+For Debian-distributions:
+```
+sudo apt install libsdl2-dev libsdl2-image-dev
+sudo apt install libfreetype6-dev
+```
+
+For RHEL (dnf)-distributions:
+```
+sudo dnf install SDL2-devel SDL2_image-devel
+sudo dnf install freetype-devel
+```
+
+## 3) Setting up the Project
+
+On the terminal, go to your project's directory and make a build folder that we'll later use to set up the toolchain and build cache:
+
+```
+cd Icosahedron
+mkdir build
+cd build
+cmake ..
+```
+
+## 4) Building the Project
+
+In the build folder, simply type this command:
+
+```
+cmake --build .
+```
+
+This may take some time, and if no errors have occurred, you'll receive two executables in the build folder, with the names `main` and `examples`.
+
+## 5) Troubleshooting*
+
+On Linux, checking your OpenGL compactibility version is useful, especially if you've downloaded some older distros like Debian. To do this, along with receiving some other information, type `glxinfo | grep OpenGL`.
+
+
+
 
 ## On Windows
 
@@ -43,10 +101,22 @@ Note: Dependencies are already provided and can be extended through the `third-p
 - Build the project;
 - Run it.
 
-## On Linux:
-Note: Some libraries like SoLoud and GLAD are already ready for linkage, but the other libraries have to be installed through the package manager. We will use development (shared) packages for Debian distros.
+### Via the Console
 
-To get started, run the following commands to install the dependencies:
+Note: Quite similar to what you'd do on Linux, although with small modifications on how you'd install CMake. Anyways, you can install it from their [official website](https://cmake.org/download/).
+
+Open your command prompt, like `CMD` or `PowerShell` and type the following commands:
+
+```
+git clone https://github.com/EmanuelG-Gaming/Icoshedron
+cd Icosahedron
+```
+
+
+## On Linux:
+Note: Some libraries like SoLoud and GLAD are already ready for linkage, but the other libraries have to be installed through the package manager. We will use development (shared) packages for Debian and RHEL distros.
+
+To get started, run the following commands in the command prompt to install the dependencies:
 
 ### For Arch-distributions:
 ```
@@ -90,8 +160,9 @@ Clone this repository by clicking the green button above the engine's file syste
 git clone https://github.com/EmanuelG-Gaming/Icoshedron
 ```
 
-Then, create a folder named "build" in the root directory of the project:
+Then, move into the directory and create a folder named "build" in the root directory of the project:
 ```
+cd Icosahedron
 mkdir build
 ```
 
